@@ -1,0 +1,288 @@
+# Ask Archie — Document Corpus Sources
+# Each entry: tool, category, source_type (html | pdf | markdown), urls
+# Adding a new source requires only a new entry here — no code change (NFR-3).
+
+sources:
+
+  # ---------------- DE Core ----------------
+  - tool: "Apache Spark"
+    category: "DE Core"
+    source_type: "html"
+    urls:
+      - https://spark.apache.org/docs/latest/
+
+  - tool: "Apache Kafka"
+    category: "DE Core"
+    source_type: "html"
+    urls:
+      - https://kafka.apache.org/documentation/
+      - https://cwiki.apache.org/confluence/display/KAFKA/Kafka+Improvement+Proposals
+
+  - tool: "Apache Airflow"
+    category: "DE Core"
+    source_type: "html"
+    urls:
+      - https://airflow.apache.org/docs/
+      - https://cwiki.apache.org/confluence/display/AIRFLOW/AIP+Index
+
+  - tool: "dbt"
+    category: "DE Core"
+    source_type: "html"
+    urls:
+      - https://docs.getdbt.com
+
+  - tool: "PostgreSQL"
+    category: "DE Core"
+    source_type: "html"
+    urls:
+      - https://www.postgresql.org/docs/current/
+
+  - tool: "Apache Iceberg"
+    category: "DE Core"
+    source_type: "html"
+    urls:
+      - https://iceberg.apache.org/docs/latest/
+
+  - tool: "Apache Hive"
+    category: "DE Core"
+    source_type: "html"
+    urls:
+      - https://hive.apache.org/documentation.html
+
+  - tool: "Presto"
+    category: "DE Core"
+    source_type: "html"
+    urls:
+      - https://prestodb.io/docs/current/
+
+  - tool: "Trino"
+    category: "DE Core"
+    source_type: "html"
+    urls:
+      - https://trino.io/docs/current/
+
+  # ---------------- AI / ML ----------------
+  - tool: "LangChain"
+    category: "AI / ML"
+    source_type: "html"
+    urls:
+      - https://python.langchain.com/docs/introduction/
+
+  - tool: "LlamaIndex"
+    category: "AI / ML"
+    source_type: "html"
+    urls:
+      - https://docs.llamaindex.ai/en/stable/
+
+  - tool: "HuggingFace"
+    category: "AI / ML"
+    source_type: "html"
+    urls:
+      - https://huggingface.co/docs
+
+  - tool: "FastAPI"
+    category: "AI / ML"
+    source_type: "html"
+    urls:
+      - https://fastapi.tiangolo.com/
+
+  - tool: "Streamlit"
+    category: "AI / ML"
+    source_type: "html"
+    urls:
+      - https://docs.streamlit.io/
+
+  - tool: "Python Docs"
+    category: "AI / ML"
+    source_type: "html"
+    urls:
+      - https://docs.python.org/3/
+
+  - tool: "Scikit-learn"
+    category: "AI / ML"
+    source_type: "html"
+    urls:
+      - https://scikit-learn.org/stable/documentation.html
+
+  - tool: "Ray"
+    category: "AI / ML"
+    source_type: "html"
+    urls:
+      - https://docs.ray.io/en/latest/
+
+  # ---------------- AWS ----------------
+  - tool: "Amazon S3"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/s3/
+
+  - tool: "Amazon EC2"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/ec2/
+
+  - tool: "AWS Lambda"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/lambda/
+
+  - tool: "Amazon RDS"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/rds/
+
+  - tool: "AWS Glue"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/glue/
+
+  - tool: "Amazon EMR"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/emr/
+
+  - tool: "Amazon Redshift"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/redshift/
+
+  - tool: "AWS IAM"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/iam/
+
+  - tool: "Amazon CloudWatch"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/cloudwatch/
+
+  - tool: "AWS Step Functions"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/step-functions/
+
+  - tool: "Amazon ECS"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/ecs/
+
+  - tool: "Amazon EKS"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/eks/
+
+  - tool: "Amazon Athena"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/athena/
+
+  - tool: "Amazon Kinesis"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/kinesis/
+
+  - tool: "Amazon VPC"
+    category: "AWS"
+    source_type: "html"
+    urls:
+      - https://docs.aws.amazon.com/vpc/
+
+  # ---------------- GCP ----------------
+  - tool: "BigQuery"
+    category: "GCP"
+    source_type: "html"
+    urls:
+      - https://cloud.google.com/bigquery/docs
+
+  - tool: "Google Cloud Storage"
+    category: "GCP"
+    source_type: "html"
+    urls:
+      - https://cloud.google.com/storage/docs
+
+  - tool: "Dataflow"
+    category: "GCP"
+    source_type: "html"
+    urls:
+      - https://cloud.google.com/dataflow/docs
+
+  - tool: "Pub/Sub"
+    category: "GCP"
+    source_type: "html"
+    urls:
+      - https://cloud.google.com/pubsub/docs
+
+  - tool: "Cloud Run"
+    category: "GCP"
+    source_type: "html"
+    urls:
+      - https://cloud.google.com/run/docs
+
+  - tool: "Vertex AI"
+    category: "GCP"
+    source_type: "html"
+    urls:
+      - https://cloud.google.com/vertex-ai/docs
+
+  - tool: "GCP IAM"
+    category: "GCP"
+    source_type: "html"
+    urls:
+      - https://cloud.google.com/iam/docs
+
+  - tool: "Cloud Composer"
+    category: "GCP"
+    source_type: "html"
+    urls:
+      - https://cloud.google.com/composer/docs
+
+  - tool: "Dataproc"
+    category: "GCP"
+    source_type: "html"
+    urls:
+      - https://cloud.google.com/dataproc/docs
+
+  - tool: "Looker Studio"
+    category: "GCP"
+    source_type: "html"
+    urls:
+      - https://support.google.com/looker-studio
+
+  # ---------------- Anthropic ----------------
+  - tool: "Claude API Reference"
+    category: "Anthropic"
+    source_type: "html"
+    urls:
+      - https://docs.claude.com/en/api/overview
+
+  - tool: "Prompt Engineering Guide"
+    category: "Anthropic"
+    source_type: "html"
+    urls:
+      - https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview
+
+  - tool: "Model Docs"
+    category: "Anthropic"
+    source_type: "html"
+    urls:
+      - https://docs.claude.com/en/docs/about-claude/models
+
+  - tool: "Claude Code Docs"
+    category: "Anthropic"
+    source_type: "html"
+    urls:
+      - https://docs.claude.com/en/docs/claude-code/overview
