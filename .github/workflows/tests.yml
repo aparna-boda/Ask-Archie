@@ -1,0 +1,27 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # Models, Qdrant and Groq are faked in tests, so CI skips torch and
+      # sentence-transformers and installs only what the code imports directly.
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyyaml python-dotenv "qdrant-client==1.19.0" "groq==1.6.0" "gradio==6.24.0" pytest
+
+      - name: Run tests
+        run: python -m pytest -q tests

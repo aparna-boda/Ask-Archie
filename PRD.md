@@ -1,7 +1,7 @@
 # Product Requirements Document — Ask Archie
 
 **Repository:** `ask-archie`
-**Author:** RK
+**Author:** Aparna Kotakonda
 **Status:** In Progress
 **Version:** 1.0
 
@@ -129,7 +129,7 @@ Views the live demo to assess technical depth. Needs:
 
 ### FR-5 Answer Generation
 - Send retrieved chunks + conversation history + user query to Groq LLM
-- Model: `llama3-8b-8192` via Groq API (fast inference, free tier)
+- Model: `llama-3.3-70b-versatile` via Groq API (fast inference, free tier) — originally `llama3-8b-8192`, since retired by Groq
 - System prompt must enforce:
   - Answer only from retrieved context
   - If context does not contain the answer → say "I don't have enough information in the indexed documentation to answer this accurately"
@@ -235,7 +235,7 @@ Excerpt: "...the relevant chunk text here..."
 │      ↓                                                          │
 │  [Context Builder]  chunks + metadata + conversation history    │
 │      ↓                                                          │
-│  [Groq LLM]  llama3-8b-8192                                     │
+│  [Groq LLM]  llama-3.3-70b-versatile                            │
 │      ↓                                                          │
 │  [Answer + Citations]                                           │
 │      ↓                                                          │
@@ -398,7 +398,7 @@ Tracks which documents have been ingested to support re-runnable pipeline:
 | Embedding library | `sentence-transformers` | Wraps HuggingFace models cleanly |
 | Vector store | Qdrant cloud (free tier) | 1GB dedicated, designed for vectors |
 | Qdrant client | `qdrant-client` | Official Python client |
-| LLM | `llama3-8b-8192` via Groq API | Fast inference, free tier |
+| LLM | `llama-3.3-70b-versatile` via Groq API | Fast inference, free tier |
 | Groq client | `groq` | Official Python client |
 | UI | Gradio | Fast to build, HuggingFace native |
 | Deployment | HuggingFace Spaces | Free, live URL, Gradio native |
@@ -469,7 +469,7 @@ reranker:
   model_name: "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 llm:
-  model: "llama3-8b-8192"
+  model: "llama-3.3-70b-versatile"
   max_tokens: 1024
   temperature: 0.1
 

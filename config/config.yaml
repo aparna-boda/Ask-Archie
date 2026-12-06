@@ -11,6 +11,8 @@ retrieval:
   initial_top_k: 20
   reranked_top_k: 5
   similarity_threshold: 0.5
+  # BGE v1.5: prefix queries (not passages) with this instruction for best retrieval
+  query_instruction: "Represent this sentence for searching relevant passages: "
 
 embedding:
   model_name: "BAAI/bge-large-en-v1.5"
@@ -20,7 +22,8 @@ reranker:
   model_name: "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 llm:
-  model: "llama3-8b-8192"
+  # llama3-8b-8192 and its successor llama-3.1-8b-instant are both retired on Groq
+  model: "llama-3.3-70b-versatile"
   max_tokens: 1024
   temperature: 0.1
 
