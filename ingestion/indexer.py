@@ -78,6 +78,9 @@ def ensure_collections(client, config):
     else:
         logger.info(f"Collection exists | name={docs_collection}")
 
+    # Lets search filter by tool. Safe to repeat: it does nothing if the index is there.
+    client.create_payload_index(docs_collection, field_name="tool", field_schema="keyword")
+
     if log_collection not in existing:
         client.create_collection(
             collection_name=log_collection,

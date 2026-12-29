@@ -22,6 +22,7 @@ from chat.llm import LLMError, generate
 from chat.memory import ConversationMemory
 from retrieval.reranker import rerank
 from retrieval.searcher import search
+from retrieval.tools import tools_named_in
 
 CONFIG = {
     "retrieval": {"initial_top_k": 20, "reranked_top_k": 2, "similarity_threshold": 0.5},
@@ -76,6 +77,26 @@ def test_search_tolerates_missing_payload_fields():
     client = FakeQdrant([SimpleNamespace(score=0.7, payload={"text": "only text"})])
     result = search("q", CONFIG, client=client, embed_fn=lambda q: [0.0])[0]
     assert result["text"] == "only text" and result["tool"] is None
+
+
+def test_search_can_be_limited_to_one_tool():
+    client = FakeQdrant([])
+    search("q", CONFIG, client=client, embed_fn=lambda q: [0.0], tool="Apache Kafka")
+    condition = client.calls[0]["query_filter"].must[0]
+    assert (condition.key, condition.match.value) == ("tool", "Apache Kafka")
+
+    search("q", CONFIG, client=client, embed_fn=lambda q: [0.0])
+    assert client.calls[1]["query_filter"] is None
+
+
+@pytest.mark.parametrize(("question", "expected"), [
+    ("Expire Iceberg snapshots, then add kafka partitions?", ["Apache Iceberg", "Apache Kafka"]),
+    ("Load S3 files into Redshift", ["Amazon S3", "Amazon Redshift"]),
+    ("Is my array an x-ray?", []),  # not the Ray library
+    ("What is a partition?", []),
+])
+def test_tools_named_in_question(question, expected):
+    assert tools_named_in(question) == expected
 
 
 # ---------- Reranker ----------
@@ -204,6 +225,42 @@ def test_engine_fixes_citations_and_returns_the_chunks():
     assert result.answer == "It reassigns partitions[1]."
     assert memory.as_messages()[-1]["content"] == result.answer
     assert result.chunks == [KAFKA]
+
+
+def search_by_tool(chunks, calls=None):
+    """Fake search over `chunks` that honours the tool filter."""
+    def fake(query, config, tool=None):
+        if calls is not None:
+            calls.append(tool)
+        return [c for c in chunks if tool in (None, c["tool"])]
+    return fake
+
+
+def ask(question, chunks, calls=None):
+    return answer_question(
+        question, ConversationMemory(), CONFIG, search_fn=search_by_tool(chunks, calls),
+        rerank_fn=lambda q, cands, c: cands[:c["retrieval"]["reranked_top_k"]],
+        generate_fn=Recorder("Yes [1]."),
+    )
+
+
+def test_every_named_tool_gets_a_place():
+    # Two Kafka chunks would fill both places if there were only one search.
+    result = ask("Do Kafka and Spark both rebalance?", [KAFKA, dict(KAFKA, chunk_index=5), SPARK])
+    assert [c["tool"] for c in result.chunks] == ["Apache Kafka", "Apache Spark"]
+
+
+def test_one_named_tool_searches_everything():
+    calls = []
+    ask("How does Kafka rebalance?", [KAFKA], calls)
+    assert calls == [None]
+
+
+def test_falls_back_when_only_one_named_tool_has_results():
+    calls = []
+    result = ask("Kafka to PostgreSQL: is it exactly-once?", [KAFKA, AIRFLOW], calls)
+    assert calls == ["Apache Kafka", "PostgreSQL", None]
+    assert len(result.chunks) == 2  # the normal search, not just Kafka
 
 
 def test_no_candidates_refuses_without_calling_llm():

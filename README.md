@@ -73,6 +73,7 @@ question ─► embed (BGE query instruction) ─► Qdrant top-20 (cosine ≥ 0
 - **Refusal is built in at two levels** — if nothing clears the similarity threshold, Archie refuses *without calling the LLM*; if the retrieved text doesn't answer the question, the system prompt requires a fixed refusal sentence. Refusals never show citations, so sources are never presented as supporting an answer they don't support.
 - **Grounded, numbered citations** — chunks are passed as `[1]…[5]`, the model cites them inline, and the panel shows each source's title, URL and an excerpt.
 - **Follow-ups that work** — the last 10 exchanges go to the LLM, and short follow-ups (*"what triggers it?"*) are expanded with the previous question before retrieval so the search knows what "it" is.
+- **Questions about several tools** — if a question names two or more indexed tools, each gets its own search and they share the places given to the model, so one can't crowd out the other.
 - **BGE query instruction** — queries are prefixed with BGE's retrieval instruction (passages are not), as the model card recommends.
 - **Testable by design** — `chat/engine.py` orchestrates the flow with every external dependency injectable, so the whole pipeline is tested offline.
 
@@ -140,7 +141,7 @@ pip install pyyaml python-dotenv qdrant-client groq gradio pytest
 python -m pytest -q tests
 ```
 
-33 tests, all offline — Qdrant, the cross-encoder and Groq are replaced with small fakes:
+41 tests, all offline — Qdrant, the cross-encoder and Groq are replaced with small fakes:
 
 - **Retrieval** — payload mapping, search parameters from config, rerank ordering and truncation
 - **Prompting** — numbered sources, history placement, grounding rules in the system prompt

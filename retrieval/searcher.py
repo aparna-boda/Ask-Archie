@@ -53,11 +53,12 @@ def embed_query(query, config):
     return vector.tolist()
 
 
-def search(query, config=None, client=None, embed_fn=None):
+def search(query, config=None, client=None, embed_fn=None, tool=None):
     """Return the top-k chunks for `query` above the similarity threshold.
 
     Each result is a dict with the chunk payload fields plus `score`
-    (cosine similarity). `client` and `embed_fn` are injectable for tests.
+    (cosine similarity). `tool` limits the search to one tool's documentation.
+    `client` and `embed_fn` are injectable for tests.
     """
     config = config or load_config()
     retrieval_cfg = config.get("retrieval", {})
@@ -68,9 +69,16 @@ def search(query, config=None, client=None, embed_fn=None):
     client = client or get_qdrant_client()
     vector = (embed_fn or (lambda q: embed_query(q, config)))(query)
 
+    query_filter = None
+    if tool:
+        from qdrant_client.models import FieldCondition, Filter, MatchValue
+
+        query_filter = Filter(must=[FieldCondition(key="tool", match=MatchValue(value=tool))])
+
     response = client.query_points(
         collection_name=collection,
         query=vector,
+        query_filter=query_filter,
         limit=top_k,
         score_threshold=threshold,
         with_payload=True,
@@ -83,5 +91,8 @@ def search(query, config=None, client=None, embed_fn=None):
         hit["score"] = float(point.score)
         results.append(hit)
 
-    logger.info("search | query=%r | candidates=%d | threshold=%.2f", query, len(results), threshold)
+    logger.info(
+        "search | query=%r | tool=%s | candidates=%d | threshold=%.2f",
+        query, tool or "all", len(results), threshold,
+    )
     return results
