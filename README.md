@@ -97,6 +97,7 @@ Ask-Archie/
 ├── ingestion/             # fetcher, chunker, embedder, indexer
 ├── retrieval/
 │   ├── searcher.py        # query embedding + Qdrant similarity search
+│   ├── tools.py           # finds which tools a question names
 │   └── reranker.py        # cross-encoder reranking
 ├── chat/
 │   ├── context_builder.py # grounded system prompt, numbered sources, citations
