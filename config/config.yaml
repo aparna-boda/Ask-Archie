@@ -22,9 +22,12 @@ reranker:
   model_name: "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 llm:
-  # llama3-8b-8192 and its successor llama-3.1-8b-instant are both retired on Groq
-  model: "llama-3.3-70b-versatile"
-  max_tokens: 1024
+  # Groq retires models regularly (llama-3.3-70b-versatile went on 2026-08-16).
+  # Check https://console.groq.com/docs/deprecations if answers start failing.
+  model: "openai/gpt-oss-120b"
+  # This is a reasoning model, so leave room for its thinking as well as the answer.
+  max_tokens: 4096
+  reasoning_effort: "low"  # low | medium | high; remove for models that don't reason
   temperature: 0.1
 
 memory:

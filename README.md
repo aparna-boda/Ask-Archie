@@ -83,7 +83,7 @@ question ─► embed (BGE query instruction) ─► Qdrant top-20 (cosine ≥ 0
 | Embeddings | `BAAI/bge-large-en-v1.5` (sentence-transformers, local) |
 | Vector DB | Qdrant Cloud |
 | Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
-| LLM | `llama-3.3-70b-versatile` via Groq (configurable in `config/config.yaml`) |
+| LLM | `openai/gpt-oss-120b` via Groq (configurable in `config/config.yaml`) |
 | UI | Gradio |
 | Config | YAML + `.env` |
 
@@ -140,7 +140,7 @@ pip install pyyaml python-dotenv qdrant-client groq gradio pytest
 python -m pytest -q tests
 ```
 
-24 tests, all offline — Qdrant, the cross-encoder and Groq are replaced with small fakes:
+27 tests, all offline — Qdrant, the cross-encoder and Groq are replaced with small fakes:
 
 - **Retrieval** — payload mapping, search parameters from config, rerank ordering and truncation
 - **Prompting** — numbered sources, history placement, grounding rules in the system prompt

@@ -250,3 +250,20 @@ def test_generate_uses_config_and_strips_output():
 def test_generate_wraps_failures_in_friendly_error():
     with pytest.raises(LLMError, match="request failed"):
         generate([], CONFIG, client=FakeGroq(error=ConnectionError("boom")))
+
+
+def test_generate_sends_reasoning_effort_only_when_configured():
+    messages = [{"role": "user", "content": "q"}]
+    client = FakeGroq(content="answer")
+    generate(messages, CONFIG, client=client)
+    assert "reasoning_effort" not in client.kwargs
+    assert client.kwargs["max_completion_tokens"] == 256
+
+    generate(messages, {"llm": {**CONFIG["llm"], "reasoning_effort": "low"}}, client=client)
+    assert client.kwargs["reasoning_effort"] == "low"
+
+
+@pytest.mark.parametrize("content", [None, "   "])
+def test_empty_answer_is_an_error_not_a_blank_reply(content):
+    with pytest.raises(LLMError, match="empty answer"):
+        generate([], CONFIG, client=FakeGroq(content=content))

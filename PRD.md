@@ -129,7 +129,7 @@ Views the live demo to assess technical depth. Needs:
 
 ### FR-5 Answer Generation
 - Send retrieved chunks + conversation history + user query to Groq LLM
-- Model: `llama-3.3-70b-versatile` via Groq API (fast inference, free tier) — originally `llama3-8b-8192`, since retired by Groq
+- Model: `openai/gpt-oss-120b` via Groq API (fast inference, free tier) — replaces `llama3-8b-8192` and `llama-3.3-70b-versatile`, both since retired by Groq
 - System prompt must enforce:
   - Answer only from retrieved context
   - If context does not contain the answer → say "I don't have enough information in the indexed documentation to answer this accurately"
@@ -235,7 +235,7 @@ Excerpt: "...the relevant chunk text here..."
 │      ↓                                                          │
 │  [Context Builder]  chunks + metadata + conversation history    │
 │      ↓                                                          │
-│  [Groq LLM]  llama-3.3-70b-versatile                            │
+│  [Groq LLM]  openai/gpt-oss-120b                                │
 │      ↓                                                          │
 │  [Answer + Citations]                                           │
 │      ↓                                                          │
@@ -398,7 +398,7 @@ Tracks which documents have been ingested to support re-runnable pipeline:
 | Embedding library | `sentence-transformers` | Wraps HuggingFace models cleanly |
 | Vector store | Qdrant cloud (free tier) | 1GB dedicated, designed for vectors |
 | Qdrant client | `qdrant-client` | Official Python client |
-| LLM | `llama-3.3-70b-versatile` via Groq API | Fast inference, free tier |
+| LLM | `openai/gpt-oss-120b` via Groq API | Fast inference, free tier |
 | Groq client | `groq` | Official Python client |
 | UI | Gradio | Fast to build, HuggingFace native |
 | Deployment | HuggingFace Spaces | Free, live URL, Gradio native |
@@ -469,8 +469,9 @@ reranker:
   model_name: "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 llm:
-  model: "llama-3.3-70b-versatile"
-  max_tokens: 1024
+  model: "openai/gpt-oss-120b"
+  max_tokens: 4096
+  reasoning_effort: "low"
   temperature: 0.1
 
 memory:
