@@ -140,7 +140,7 @@ pip install pyyaml python-dotenv qdrant-client groq gradio pytest
 python -m pytest -q tests
 ```
 
-27 tests, all offline — Qdrant, the cross-encoder and Groq are replaced with small fakes:
+33 tests, all offline — Qdrant, the cross-encoder and Groq are replaced with small fakes:
 
 - **Retrieval** — payload mapping, search parameters from config, rerank ordering and truncation
 - **Prompting** — numbered sources, history placement, grounding rules in the system prompt

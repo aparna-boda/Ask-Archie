@@ -1,6 +1,8 @@
 """Assemble retrieved chunks, history and the question into an LLM prompt,
 and format citations for display (FR-5, FR-6, NFR-1, NFR-2)."""
 
+import re
+
 INSUFFICIENT_CONTEXT = (
     "I don't have enough information in the indexed documentation to answer this accurately."
 )
@@ -24,6 +26,9 @@ user's message. Follow these rules exactly:
 
 DEFAULT_EXCERPT_CHARS = 300
 
+# Some models cite in their own style, e.g. 【1】 or 【1†L13-L17】, whatever the prompt says.
+_MODEL_CITATION = re.compile(r"【\s*(\d+)[^【】]*】")
+
 
 def format_context(chunks):
     """Render chunks as numbered sources the model can cite."""
@@ -44,6 +49,11 @@ def build_messages(question, chunks, history=None):
         f"Question: {question}"
     )
     return [{"role": "system", "content": SYSTEM_PROMPT}, *(history or []), {"role": "user", "content": user_content}]
+
+
+def normalise_citations(answer):
+    """Rewrite 【1†L13-L17】 as [1], so every answer matches the numbered source panel."""
+    return _MODEL_CITATION.sub(r"[\1]", answer or "")
 
 
 def is_insufficient(answer):

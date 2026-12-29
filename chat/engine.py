@@ -5,9 +5,15 @@ every external dependency (vector search, reranker, LLM) is injectable.
 """
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
-from chat.context_builder import INSUFFICIENT_CONTEXT, build_messages, format_citations, is_insufficient
+from chat.context_builder import (
+    INSUFFICIENT_CONTEXT,
+    build_messages,
+    format_citations,
+    is_insufficient,
+    normalise_citations,
+)
 from chat.llm import generate
 from retrieval.reranker import rerank
 from retrieval.searcher import search
@@ -20,6 +26,7 @@ class ArchieAnswer:
     answer: str
     citations: str      # markdown; empty when nothing was cited
     sources_used: int
+    chunks: list = field(default_factory=list)  # what the model was shown, for evaluation
 
 
 def build_retrieval_query(question, memory):
@@ -44,12 +51,12 @@ def answer_question(question, memory, config, search_fn=search, rerank_fn=rerank
 
     top_chunks = rerank_fn(question, candidates, config)
     messages = build_messages(question, top_chunks, memory.as_messages())
-    answer = generate_fn(messages, config)
+    answer = normalise_citations(generate_fn(messages, config))
 
     memory.add(question, answer)
 
     # A refusal cites nothing — showing sources would imply they support an answer.
     if is_insufficient(answer):
-        return ArchieAnswer(answer, "", 0)
+        return ArchieAnswer(answer, "", 0, top_chunks)
 
-    return ArchieAnswer(answer, format_citations(top_chunks), len(top_chunks))
+    return ArchieAnswer(answer, format_citations(top_chunks), len(top_chunks), top_chunks)

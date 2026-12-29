@@ -15,6 +15,7 @@ from chat.context_builder import (
     build_messages,
     format_citations,
     is_insufficient,
+    normalise_citations,
 )
 from chat.engine import answer_question, build_retrieval_query
 from chat.llm import LLMError, generate
@@ -136,6 +137,17 @@ def test_insufficient_detection_is_lenient():
     assert not is_insufficient("Rebalancing happens when a consumer joins [1].")
 
 
+@pytest.mark.parametrize(("raw", "expected"), [
+    ("Yes【1】.", "Yes[1]."),
+    ("Yes【1†L13-L17】.", "Yes[1]."),
+    ("Both【1】【3†source】.", "Both[1][3]."),
+    ("Already fine [2].", "Already fine [2]."),
+    ("【note】 is not a citation.", "【note】 is not a citation."),
+])
+def test_model_style_citations_become_plain_numbers(raw, expected):
+    assert normalise_citations(raw) == expected
+
+
 # ---------- Memory ----------
 
 def test_memory_keeps_only_recent_exchanges():
@@ -180,6 +192,18 @@ def test_answer_with_citations():
     assert "consumergroup" in result.citations
     assert "Consumer group rebalancing" in llm.calls[0][-1]["content"]
     assert len(memory) == 1
+
+
+def test_engine_fixes_citations_and_returns_the_chunks():
+    memory = ConversationMemory()
+    result = answer_question(
+        "How does Kafka rebalance?", memory, CONFIG,
+        search_fn=lambda q, c: [KAFKA], rerank_fn=lambda q, cands, c: cands,
+        generate_fn=Recorder("It reassigns partitions【1†L1-L2】."),
+    )
+    assert result.answer == "It reassigns partitions[1]."
+    assert memory.as_messages()[-1]["content"] == result.answer
+    assert result.chunks == [KAFKA]
 
 
 def test_no_candidates_refuses_without_calling_llm():
