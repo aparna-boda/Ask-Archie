@@ -1,6 +1,11 @@
 # Ask Archie — Document Corpus Sources
 # Each entry: tool, category, source_type (html | pdf | markdown), urls
 # Adding a new source requires only a new entry here — no code change (NFR-3).
+#
+# Only the pages listed here are indexed: links on them are not followed.
+# Spark, Kafka, Airflow and Iceberg list real documentation pages. The other tools still
+# list little more than a landing page, so Archie can't say much about them yet.
+# After editing, run the "Check sources" workflow to confirm that every page can be read.
 
 sources:
 
@@ -9,21 +14,79 @@ sources:
     category: "DE Core"
     source_type: "html"
     urls:
-      - https://spark.apache.org/docs/latest/
+      - https://spark.apache.org/docs/latest/cluster-overview.html
+      - https://spark.apache.org/docs/latest/submitting-applications.html
+      - https://spark.apache.org/docs/latest/configuration.html
+      - https://spark.apache.org/docs/latest/monitoring.html
+      - https://spark.apache.org/docs/latest/tuning.html
+      - https://spark.apache.org/docs/latest/job-scheduling.html
+      - https://spark.apache.org/docs/latest/hardware-provisioning.html
+      - https://spark.apache.org/docs/latest/running-on-yarn.html
+      - https://spark.apache.org/docs/latest/running-on-kubernetes.html
+      - https://spark.apache.org/docs/latest/rdd-programming-guide.html
+      - https://spark.apache.org/docs/latest/sql-programming-guide.html
+      - https://spark.apache.org/docs/latest/sql-getting-started.html
+      - https://spark.apache.org/docs/latest/sql-performance-tuning.html
+      - https://spark.apache.org/docs/latest/sql-data-sources-load-save-functions.html
+      - https://spark.apache.org/docs/latest/sql-data-sources-parquet.html
+      - https://spark.apache.org/docs/latest/sql-data-sources-hive-tables.html
+      - https://spark.apache.org/docs/latest/sql-data-sources-jdbc.html
+      - https://spark.apache.org/docs/latest/sql-ref-ansi-compliance.html
+      - https://spark.apache.org/docs/latest/sql-ref-null-semantics.html
+      - https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-hints.html
+      - https://spark.apache.org/docs/latest/sql-ref-syntax-dml-merge-into.html
+      - https://spark.apache.org/docs/latest/structured-streaming-kafka-integration.html
+      - https://spark.apache.org/docs/latest/sql-migration-guide.html
 
   - tool: "Apache Kafka"
     category: "DE Core"
     source_type: "html"
     urls:
-      - https://kafka.apache.org/documentation/
-      - https://cwiki.apache.org/confluence/display/KAFKA/Kafka+Improvement+Proposals
+      - https://kafka.apache.org/44/getting-started/introduction/
+      - https://kafka.apache.org/44/getting-started/upgrade/
+      - https://kafka.apache.org/44/design/design/
+      - https://kafka.apache.org/44/implementation/log/
+      - https://kafka.apache.org/44/configuration/broker-configs/
+      - https://kafka.apache.org/44/configuration/topic-configs/
+      - https://kafka.apache.org/44/configuration/group-configs/
+      - https://kafka.apache.org/44/configuration/producer-configs/
+      - https://kafka.apache.org/44/configuration/consumer-configs/
+      - https://kafka.apache.org/44/configuration/kafka-connect-configs/
+      - https://kafka.apache.org/44/operations/basic-kafka-operations/
+      - https://kafka.apache.org/44/operations/consumer-rebalance-protocol/
+      - https://kafka.apache.org/44/operations/transaction-protocol/
+      - https://kafka.apache.org/44/operations/monitoring/
+      - https://kafka.apache.org/44/operations/kraft/
+      - https://kafka.apache.org/44/operations/tiered-storage/
+      - https://kafka.apache.org/44/kafka-connect/overview/
+      - https://kafka.apache.org/44/kafka-connect/user-guide/
+      - https://kafka.apache.org/44/security/security-overview/
+      - https://kafka.apache.org/44/security/authorization-and-acls/
 
   - tool: "Apache Airflow"
     category: "DE Core"
     source_type: "html"
     urls:
-      - https://airflow.apache.org/docs/
-      - https://cwiki.apache.org/confluence/display/AIRFLOW/AIP+Index
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/operators.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/taskflow.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/variables.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/params.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/objectstorage.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/assets.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/connections.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/cron.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/deferring.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/dynamic-task-mapping.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html
 
   - tool: "dbt"
     category: "DE Core"
@@ -41,7 +104,24 @@ sources:
     category: "DE Core"
     source_type: "html"
     urls:
-      - https://iceberg.apache.org/docs/latest/
+      - https://iceberg.apache.org/docs/latest/branching/
+      - https://iceberg.apache.org/docs/latest/configuration/
+      - https://iceberg.apache.org/docs/latest/evolution/
+      - https://iceberg.apache.org/docs/latest/hive-migration/
+      - https://iceberg.apache.org/docs/latest/kafka-connect/
+      - https://iceberg.apache.org/docs/latest/maintenance/
+      - https://iceberg.apache.org/docs/latest/partitioning/
+      - https://iceberg.apache.org/docs/latest/performance/
+      - https://iceberg.apache.org/docs/latest/reliability/
+      - https://iceberg.apache.org/docs/latest/schemas/
+      - https://iceberg.apache.org/docs/latest/spark-getting-started/
+      - https://iceberg.apache.org/docs/latest/spark-configuration/
+      - https://iceberg.apache.org/docs/latest/spark-ddl/
+      - https://iceberg.apache.org/docs/latest/spark-procedures/
+      - https://iceberg.apache.org/docs/latest/spark-queries/
+      - https://iceberg.apache.org/docs/latest/spark-writes/
+      - https://iceberg.apache.org/docs/latest/spark-structured-streaming/
+      - https://iceberg.apache.org/docs/latest/table-migration/
 
   - tool: "Apache Hive"
     category: "DE Core"

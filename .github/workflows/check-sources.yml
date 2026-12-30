@@ -1,0 +1,27 @@
+name: Check sources
+
+# Opens every documentation page, so it only runs when someone starts it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml python-dotenv requests beautifulsoup4 pymupdf tiktoken "qdrant-client==1.19.0"
+      - name: The four main tools (must all work)
+        run: python scripts/check_sources.py "Apache Spark" "Apache Kafka" "Apache Airflow" "Apache Iceberg"
+      - name: Everything else (for information)
+        if: always()
+        continue-on-error: true
+        run: python scripts/check_sources.py
