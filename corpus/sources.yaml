@@ -35,7 +35,10 @@ sources:
       - https://spark.apache.org/docs/latest/sql-ref-null-semantics.html
       - https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-hints.html
       - https://spark.apache.org/docs/latest/sql-ref-syntax-dml-merge-into.html
-      - https://spark.apache.org/docs/latest/structured-streaming-kafka-integration.html
+      - https://spark.apache.org/docs/latest/streaming/getting-started.html
+      - https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html
+      - https://spark.apache.org/docs/latest/streaming/performance-tips.html
+      - https://spark.apache.org/docs/latest/streaming/structured-streaming-kafka-integration.html
       - https://spark.apache.org/docs/latest/sql-migration-guide.html
 
   - tool: "Apache Kafka"
