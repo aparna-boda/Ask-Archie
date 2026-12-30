@@ -31,21 +31,25 @@ Engineers working across a big stack spend their day switching between documenta
 - *"Glue or EMR for this job?"*
 - *"How do I size Spark executors for memory-heavy workloads?"*
 
-Each answer means opening several sites and stitching things together. Archie is a single conversational interface over the **actual source documentation** — it answers only from what it retrieves, cites every source, and refuses rather than guesses.
+Each answer means opening several sites and stitching things together. Archie is a single conversational interface over the **actual source documentation**. It is told to answer only from what it retrieves, cite its sources, and refuse rather than guess.
+
+**How well does it do that?** I test it with [Parakh-AI](https://github.com/aparna-boda/Parakh-AI) on 16 questions a data engineer might check before confirming something to a client. It passes 14 of 16 rule checks, and at least one of those passes is an incomplete answer. [See every answer](https://github.com/aparna-boda/Parakh-AI/blob/main/suites/ask_archie/results/README.md). That test uses a frozen copy of 25 pages, not the live index.
 
 ## What's indexed
 
-**46 tools across 5 categories**, defined in [`corpus/sources.yaml`](corpus/sources.yaml):
+Archie covers **four tools in depth**: Spark (26 pages), Kafka (20), Airflow (20) and Iceberg (18). That is 84 documentation pages, about 1,340 chunks (checked 30 Dec 2026).
+
+The other tools below are listed in [`corpus/sources.yaml`](corpus/sources.yaml) but mostly with a single landing page, so expect Archie to say it doesn't know. The Hive page no longer exists, and the dbt, scikit-learn and Athena pages have almost no text. Links on a page are not followed: only listed pages are indexed.
 
 | Category | Tools | Examples |
 |---|:---:|---|
-| Data Engineering core | 9 | Spark, Kafka (+ KIPs), Airflow (+ AIPs), dbt, PostgreSQL, Iceberg |
+| Data Engineering core | 9 | Spark, Kafka, Airflow, dbt, PostgreSQL, Iceberg |
 | AI / ML | 8 | LangChain, LlamaIndex, Hugging Face, FastAPI, scikit-learn |
 | AWS | 15 | S3, Glue, EMR, Redshift, Lambda, Kinesis |
 | GCP | 10 | BigQuery, Dataflow, Pub/Sub, Vertex AI, Composer |
 | Anthropic | 4 | Claude API, prompt engineering, Claude Code |
 
-Adding a source is **a config change, not a code change** — add an entry to `sources.yaml` and re-run `python ingest.py`.
+Adding a source is **a config change, not a code change** — add an entry to `sources.yaml` and re-run `python ingest.py`. The **Check sources** workflow opens every page and reports any that can't be read.
 
 ## How it works
 
@@ -142,7 +146,7 @@ pip install pyyaml python-dotenv qdrant-client groq gradio pytest
 python -m pytest -q tests
 ```
 
-41 tests, all offline — Qdrant, the cross-encoder and Groq are replaced with small fakes:
+46 tests, all offline — Qdrant, the cross-encoder and Groq are replaced with small fakes:
 
 - **Retrieval** — payload mapping, search parameters from config, rerank ordering and truncation
 - **Prompting** — numbered sources, history placement, grounding rules in the system prompt

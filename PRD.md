@@ -31,7 +31,7 @@
 
 ## Overview
 
-Ask Archie is a RAG (Retrieval-Augmented Generation) chatbot that answers questions about the complete documentation corpus of a senior data and AI engineer's technology stack. Archie retrieves relevant documentation chunks, reranks them for accuracy, and generates grounded answers with full source citations — never hallucinating beyond what the retrieved documents support.
+Ask Archie is a RAG (Retrieval-Augmented Generation) chatbot that answers questions about the complete documentation corpus of a senior data and AI engineer's technology stack. Archie retrieves relevant documentation chunks, reranks them for accuracy, and generates grounded answers with full source citations. It aims never to go beyond what the retrieved documents support.
 
 The corpus spans Data Engineering core tools, AI/ML frameworks, AWS services, GCP services, and Anthropic/Claude documentation — making Archie a single conversational interface across an entire engineering knowledge base.
 
@@ -56,7 +56,7 @@ Each of these requires opening multiple documentation sites, reading long pages,
 ## Goals
 
 - Ingest, chunk, embed, and index documentation for the full engineering stack corpus
-- Answer questions conversationally using only retrieved documentation — no hallucination
+- Answer questions conversationally using only retrieved documentation
 - Retrieve the most relevant chunks using similarity search + reranking
 - Cite every answer with the full source URL and the relevant chunk excerpt
 - Maintain conversation history within a session so follow-up questions have context
@@ -217,7 +217,7 @@ Excerpt: "...the relevant chunk text here..."
                               ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │                      QDRANT VECTOR STORE                        │
-│              ~445K chunks + metadata + embeddings               │
+│              ~1.4K chunks + metadata + embeddings               │
 └─────────────────────────────────────────────────────────────────┘
                               │
                               │ (query time)
@@ -275,7 +275,9 @@ Stored in Qdrant collection: "archie-docs"
 
 ## Document Corpus
 
-| Category | Tools | Est. Chunks |
+> **Measured on 30 Dec 2026:** 126 pages are listed and 125 can be read, giving about 1,440 chunks. Spark, Kafka, Airflow and Iceberg make up about 1,340 of them. The estimates below describe the original ambition of indexing every page of every site. They were never measured, and the fetcher does not follow links.
+
+| Category | Tools | Original estimate |
 |---|---|---|
 | DE Core | Apache Spark, Kafka + KIPs, Airflow + AIPs, dbt + RFCs, PostgreSQL, Iceberg, Hive, Presto/Trino | ~180K |
 | AI / ML | LangChain, LlamaIndex, HuggingFace, FastAPI, Streamlit, Python Docs, Scikit-learn, Ray | ~100K |
@@ -497,9 +499,9 @@ QDRANT_API_KEY=your_qdrant_api_key
 
 | Metric | Target |
 |---|---|
-| Corpus fully indexed | All ~445K chunks in Qdrant |
-| Answer grounded in retrieved docs | 100% of answers cite at least one source |
-| Hallucination rate | 0% — Archie says "I don't know" rather than guessing |
+| Listed pages indexed | Every page in `sources.yaml` can be read and is in Qdrant |
+| Answer grounded in retrieved docs | Every answer cites at least one valid source. Measured with Parakh-AI: 12 of 12 answers (one run, 29 Dec 2026) |
+| Correct and complete answers | Not met yet: testing on 29 Dec 2026 found an answer that cited real sources but left out a key fact. Target to be set once answers can be scored reliably |
 | Retrieval returns relevant chunks | Top 5 reranked chunks relevant to query |
 | Conversation follow-up works | Follow-up questions correctly use session history |
 | Dashboard live on HuggingFace Spaces | Public URL accessible |
