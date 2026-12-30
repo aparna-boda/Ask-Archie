@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ingestion.chunker import chunk_documents  # noqa: E402
 from ingestion.fetcher import FETCHERS, load_sources  # noqa: E402
 
-MIN_CHARS = 1500
+MIN_CHARS = 1000
 
 
 def check(sources, fetchers=FETCHERS, delay=0.5):

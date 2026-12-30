@@ -25,7 +25,10 @@ DEFAULT_REQUEST_DELAY = 1.0
 USER_AGENT = "AskArchieBot/1.0 (RAG documentation ingestion pipeline)"
 
 STRIP_TAGS = ["script", "style", "nav", "footer", "header", "aside", "form", "noscript", "svg", "iframe"]
-STRIP_KEYWORDS = ["nav", "footer", "sidebar", "advert", "ads", "cookie", "banner", "breadcrumb", "menu", "promo"]
+# Whole words only, so that "downloads" isn't taken for "ads" or "unavailable" for "nav".
+STRIP_NAMES = re.compile(
+    r"(?<![a-z])(?:nav(?:bar|igation)?|footer|sidebar|adverts?|ads|cookies?|banner|breadcrumbs?|menu|promo)(?![a-z])"
+)
 
 
 def get_logger():
@@ -92,6 +95,26 @@ def is_already_fetched(client, log_collection, source_url):
         return False
 
 
+def strip_page_furniture(soup):
+    """Remove menus, footers and similar blocks, but never the main text."""
+    for tag in soup.find_all(STRIP_TAGS):
+        if not tag.decomposed:  # already gone with a parent
+            tag.decompose()
+
+    page_length = len(soup.get_text(strip=True))
+    for tag in soup.find_all(True):
+        if tag.decomposed or tag.name in ("html", "body", "main", "article"):
+            continue
+        names = " ".join(tag.get("class", []))
+        if tag.name in ("div", "ul"):  # ids on other tags are usually headings
+            names += " " + (tag.get("id") or "")
+        if not STRIP_NAMES.search(names.lower()):
+            continue
+        # Some sites name the main block after its menu, e.g. "content-with-sidebar".
+        if len(tag.get_text(strip=True)) <= page_length / 2:
+            tag.decompose()
+
+
 def extract_html_content(html, url):
     soup = BeautifulSoup(html, "html.parser")
 
@@ -109,19 +132,7 @@ def extract_html_content(html, url):
     if not title:
         title = "Untitled"
 
-    for tag_name in STRIP_TAGS:
-        for tag in soup.find_all(tag_name):
-            tag.decompose()
-
-    for tag in soup.find_all(attrs={"class": True}):
-        classes = " ".join(tag.get("class", [])).lower()
-        if any(keyword in classes for keyword in STRIP_KEYWORDS):
-            tag.decompose()
-
-    for tag in soup.find_all(attrs={"id": True}):
-        tag_id = (tag.get("id") or "").lower()
-        if any(keyword in tag_id for keyword in STRIP_KEYWORDS):
-            tag.decompose()
+    strip_page_furniture(soup)
 
     main = soup.find("main") or soup.find("article") or soup.find("body") or soup
     text = main.get_text(separator="\n", strip=True)
