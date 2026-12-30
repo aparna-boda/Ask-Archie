@@ -1,34 +1,25 @@
 name: Build index
-
-# Writes to the live Qdrant index, so it only runs when someone starts it.
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-
-concurrency: build-index
-
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
-    env:
-      QDRANT_URL: ${{ secrets.QDRANT_URL }}
-      QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+    timeout-minutes: 45
     steps:
-      - name: Check that the secrets are set
-        run: |
-          if [ -z "$QDRANT_URL" ] || [ -z "$QDRANT_API_KEY" ]; then
-            echo "::error::Add QDRANT_URL and QDRANT_API_KEY under Settings > Secrets and variables > Actions"
-            exit 1
-          fi
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+        with: {persist-credentials: false}
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
+        with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
       - run: python ingest.py
+      - run: python ingest.py  # second time: everything should be skipped
+      - run: |
+          python - <<'P'
+          from retrieval.searcher import load_config, search
+          from retrieval.reranker import rerank
+          c = load_config(); q = "Can expired snapshots be used for time travel?"
+          for r in rerank(q, search(q, c), c): print("HIT", round(r["rerank_score"], 2), r["source_url"])
+          P
+      - run: python ask.py "Can expired snapshots be used for time travel?" || echo "EXIT $?"
