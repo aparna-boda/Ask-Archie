@@ -27,3 +27,6 @@ Thumbs.db
 # Model / cache artifacts
 *.faiss
 .cache/
+
+# Local search index
+.archie-index/

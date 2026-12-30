@@ -1,12 +1,12 @@
 """Query embedding + Qdrant similarity search (FR-4, steps 1-2)."""
 
 import logging
-import os
 from functools import lru_cache
 from pathlib import Path
 
 import yaml
-from dotenv import load_dotenv
+
+from store import get_qdrant_client
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 CONFIG_PATH = BASE_DIR / "config" / "config.yaml"
@@ -33,18 +33,6 @@ def get_embedding_model(model_name):
     return SentenceTransformer(model_name, device="cpu")
 
 
-@lru_cache(maxsize=1)
-def get_qdrant_client():
-    from qdrant_client import QdrantClient
-
-    load_dotenv()
-    url = os.getenv("QDRANT_URL")
-    api_key = os.getenv("QDRANT_API_KEY")
-    if not url or not api_key:
-        raise RuntimeError("QDRANT_URL and QDRANT_API_KEY must be set (in .env locally, or as Space secrets)")
-    return QdrantClient(url=url, api_key=api_key, timeout=30)
-
-
 def embed_query(query, config):
     embedding_cfg = config.get("embedding", {})
     model = get_embedding_model(embedding_cfg.get("model_name", "BAAI/bge-large-en-v1.5"))
@@ -67,6 +55,8 @@ def search(query, config=None, client=None, embed_fn=None, tool=None):
     collection = config.get("qdrant", {}).get("collection_name", "archie-docs")
 
     client = client or get_qdrant_client()
+    if not client.collection_exists(collection):
+        raise RuntimeError("The index hasn't been built yet. Run `python ingest.py` first.")
     vector = (embed_fn or (lambda q: embed_query(q, config)))(query)
 
     query_filter = None

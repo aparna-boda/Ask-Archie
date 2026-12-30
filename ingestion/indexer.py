@@ -1,24 +1,22 @@
 """Upsert embedded chunks + metadata into Qdrant, and log per-document ingestion status."""
 
 import logging
-import os
 import time
 import uuid
+import warnings
 from collections import defaultdict
 from datetime import datetime, timezone
-from functools import lru_cache
 from pathlib import Path
 
 import yaml
-from dotenv import load_dotenv
-from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PointStruct, VectorParams
+
+from store import get_qdrant_client
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 CONFIG_PATH = BASE_DIR / "config" / "config.yaml"
 LOG_PATH = BASE_DIR / "logs" / "ingestion.log"
 
-DEFAULT_TIMEOUT = 30
 LOG_VECTOR_SIZE = 1
 # Fixed namespace for deterministic point IDs — same (source_url, chunk_index)
 # always maps to the same UUID, so re-running upsert overwrites rather than duplicates.
@@ -49,17 +47,6 @@ def load_config(path=CONFIG_PATH):
         return yaml.safe_load(f)
 
 
-@lru_cache(maxsize=1)
-def get_qdrant_client():
-    """One QdrantClient per process — cached so callers share a single connection."""
-    load_dotenv()
-    url = os.getenv("QDRANT_URL")
-    api_key = os.getenv("QDRANT_API_KEY")
-    if not url or not api_key:
-        raise RuntimeError("QDRANT_URL and QDRANT_API_KEY must be set in .env to index into Qdrant")
-    return QdrantClient(url=url, api_key=api_key, timeout=DEFAULT_TIMEOUT)
-
-
 def ensure_collections(client, config):
     qdrant_config = config.get("qdrant", {})
     docs_collection = qdrant_config.get("collection_name", "archie-docs")
@@ -79,7 +66,9 @@ def ensure_collections(client, config):
         logger.info(f"Collection exists | name={docs_collection}")
 
     # Lets search filter by tool. Safe to repeat: it does nothing if the index is there.
-    client.create_payload_index(docs_collection, field_name="tool", field_schema="keyword")
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message="Payload indexes have no effect in the local Qdrant")
+        client.create_payload_index(docs_collection, field_name="tool", field_schema="keyword")
 
     if log_collection not in existing:
         client.create_collection(

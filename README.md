@@ -97,6 +97,8 @@ question ─► embed (BGE query instruction) ─► Qdrant top-20 (cosine ≥ 0
 ```
 Ask-Archie/
 ├── ingest.py              # ingestion entrypoint: fetch → chunk → embed → index
+├── ask.py                 # ask from the terminal
+├── store.py               # picks the local or cloud search index
 ├── app.py                 # Gradio UI entrypoint (also the HF Spaces entrypoint)
 ├── ingestion/             # fetcher, chunker, embedder, indexer
 ├── retrieval/
@@ -124,12 +126,15 @@ pip install -r requirements.txt
 
 cp .env.example .env        # then fill in:
 # GROQ_API_KEY=...          (free at console.groq.com)
-# QDRANT_URL=...            (free cluster at cloud.qdrant.io)
-# QDRANT_API_KEY=...
 
-python ingest.py            # build the index (one-time; long for the full corpus)
-python app.py               # open http://localhost:7860
+python ingest.py            # build the index (one-time; can take an hour or more on a laptop)
+
+python app.py               # web app at http://localhost:7860
+python ask.py "Can I reduce the number of partitions of a Kafka topic?"   # one answer
+python ask.py               # a conversation in the terminal, with follow-ups
 ```
+
+The index is kept in a local folder, `.archie-index/`. No Qdrant account is needed. Only one program can use that folder at a time, so close the web app before using the terminal. To use Qdrant's cloud instead, for example to put Archie online, set both `QDRANT_URL` and `QDRANT_API_KEY` in `.env`.
 
 Tip: to try it quickly, trim `corpus/sources.yaml` to a few tools before running `ingest.py`.
 
@@ -137,16 +142,16 @@ Tip: to try it quickly, trim `corpus/sources.yaml` to a few tools before running
 
 1. Create a new **Gradio** Space and push this repo to it (the YAML header at the top of this README configures it).
 2. In the Space's **Settings → Secrets**, add `GROQ_API_KEY`, `QDRANT_URL` and `QDRANT_API_KEY`.
-3. The Space reads the index you already built in Qdrant — no ingestion runs on the Space.
+3. Build the cloud index by running `python ingest.py` with those keys set, or the **Build index** workflow. The Space reads that index — no ingestion runs on the Space.
 
 ## Tests
 
 ```bash
-pip install pyyaml python-dotenv qdrant-client groq gradio pytest
+pip install pyyaml python-dotenv qdrant-client groq gradio requests beautifulsoup4 pymupdf pytest
 python -m pytest -q tests
 ```
 
-46 tests, all offline — Qdrant, the cross-encoder and Groq are replaced with small fakes:
+53 tests, all offline — Qdrant, the cross-encoder and Groq are replaced with small fakes:
 
 - **Retrieval** — payload mapping, search parameters from config, rerank ordering and truncation
 - **Prompting** — numbered sources, history placement, grounding rules in the system prompt

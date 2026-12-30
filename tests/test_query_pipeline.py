@@ -56,6 +56,9 @@ class FakeQdrant:
     def __init__(self, points):
         self.points, self.calls = points, []
 
+    def collection_exists(self, name):
+        return True
+
     def query_points(self, **kwargs):
         self.calls.append(kwargs)
         return SimpleNamespace(points=self.points)

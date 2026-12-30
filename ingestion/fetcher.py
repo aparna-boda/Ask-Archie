@@ -1,7 +1,6 @@
 """Fetch and normalise documents from corpus/sources.yaml into plain text."""
 
 import logging
-import os
 import re
 import time
 from pathlib import Path
@@ -11,9 +10,9 @@ import fitz
 import requests
 import yaml
 from bs4 import BeautifulSoup
-from dotenv import load_dotenv
-from qdrant_client import QdrantClient
 from qdrant_client.models import FieldCondition, Filter, MatchValue
+
+from store import get_qdrant_client
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 CONFIG_PATH = BASE_DIR / "config" / "config.yaml"
@@ -59,20 +58,6 @@ def load_sources(path=SOURCES_PATH):
     with open(path, "r") as f:
         data = yaml.safe_load(f)
     return data.get("sources", [])
-
-
-def get_qdrant_client():
-    load_dotenv()
-    url = os.getenv("QDRANT_URL")
-    api_key = os.getenv("QDRANT_API_KEY")
-    if not url or not api_key:
-        logger.warning("QDRANT_URL / QDRANT_API_KEY not set — skip-already-fetched check disabled")
-        return None
-    try:
-        return QdrantClient(url=url, api_key=api_key, timeout=DEFAULT_REQUEST_TIMEOUT)
-    except Exception as e:
-        logger.warning(f"Could not connect to Qdrant ({e}) — skip-already-fetched check disabled")
-        return None
 
 
 def is_already_fetched(client, log_collection, source_url):
