@@ -10,7 +10,7 @@ chunking:
 retrieval:
   initial_top_k: 20
   reranked_top_k: 5
-  similarity_threshold: 0.5
+  similarity_threshold: 0.75
   # BGE v1.5: prefix queries (not passages) with this instruction for best retrieval
   query_instruction: "Represent this sentence for searching relevant passages: "
 
